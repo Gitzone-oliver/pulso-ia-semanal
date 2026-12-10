@@ -150,7 +150,7 @@ Noticias recolectadas:
 {json.dumps(noticias, ensure_ascii=False)}
 """
 
-    modelo = os.environ.get("GEMINI_MODEL", "gemini-2.5-flash")
+    modelo = os.environ.get("GEMINI_MODEL", "gemini-3.5-flash-lite")
     ultimo_error = None
 
     for intento in range(3):
