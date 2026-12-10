@@ -179,12 +179,11 @@ Noticias recolectadas:
 {json.dumps(noticias[:20], ensure_ascii=False)}
 """
 
-modelo_principal = os.environ.get("GEMINI_MODEL", "gemini-3.5-flash-lite")
+    modelo_principal = os.environ.get("GEMINI_MODEL", "gemini-3.5-flash-lite")
     modelos_candidatos = [
         modelo_principal,
         os.environ.get("GEMINI_MODEL_FALLBACK", "gemini-3-flash-preview"),
     ]
-    # Quitar duplicados manteniendo orden
     modelos_candidatos = list(dict.fromkeys([m.strip() for m in modelos_candidatos if m and m.strip()]))
 
     ultimo_error = None
@@ -218,7 +217,6 @@ modelo_principal = os.environ.get("GEMINI_MODEL", "gemini-3.5-flash-lite")
                 time.sleep(espera)
 
     raise RuntimeError(f"Falló el análisis con Gemini tras reintentos: {ultimo_error}")
-
 
 def validar_estructura(data: dict) -> None:
     if not isinstance(data, dict):
