@@ -1,0 +1,961 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PULSO // IA Semanal</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    :root {
+      --bg: #0b0f17;
+      --panel: #111827;
+      --panel-2: #161f30;
+      --ink: #e5e7eb;
+      --muted: #94a3b8;
+      --line: #1e293b;
+      --cyan: #22d3ee;
+      --cyan-dim: rgba(34, 211, 238, 0.12);
+      --good: #10b981;
+      --good-dim: rgba(16, 185, 129, 0.14);
+      --warn: #f59e0b;
+      --warn-dim: rgba(245, 158, 11, 0.14);
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --sans: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: var(--sans);
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.55;
+      background-image: radial-gradient(circle at 1px 1px, rgba(34, 211, 238, 0.06) 1px, transparent 0);
+      background-size: 24px 24px;
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: 260px 1fr;
+      min-height: 100vh;
+    }
+
+    aside {
+      background: var(--panel);
+      border-right: 1px solid var(--line);
+      padding: 1.35rem 1.15rem;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      overflow-y: auto;
+    }
+
+    .brand {
+      font-family: var(--mono);
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--cyan);
+      letter-spacing: 0.08em;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      margin-bottom: 0.25rem;
+    }
+
+    .brand::before {
+      content: "";
+      width: 8px;
+      height: 8px;
+      background: var(--cyan);
+      border-radius: 2px;
+      box-shadow: 0 0 10px var(--cyan);
+    }
+
+    .brand-sub {
+      font-family: var(--mono);
+      font-size: 0.72rem;
+      color: var(--muted);
+      margin-bottom: 1.35rem;
+      padding-bottom: 0.85rem;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .nav-group { margin-bottom: 1.35rem; }
+
+    .nav-title {
+      font-family: var(--mono);
+      font-size: 0.68rem;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--muted);
+      margin-bottom: 0.5rem;
+    }
+
+    .btn-item {
+      display: block;
+      width: 100%;
+      text-align: left;
+      background: transparent;
+      border: 1px solid transparent;
+      border-radius: 6px;
+      padding: 0.48rem 0.65rem;
+      font-size: 0.85rem;
+      color: var(--ink);
+      cursor: pointer;
+      margin-bottom: 0.25rem;
+      transition: border-color 0.15s, background 0.15s, color 0.15s;
+    }
+
+    .btn-item:hover { background: var(--panel-2); border-color: var(--line); }
+    .btn-item.active {
+      background: var(--cyan-dim);
+      border-color: rgba(34, 211, 238, 0.4);
+      color: var(--cyan);
+      font-weight: 600;
+    }
+
+    .mode-switch {
+      display: flex;
+      gap: 0.35rem;
+      margin-top: 0.35rem;
+    }
+
+    .mode-btn {
+      flex: 1;
+      font-family: var(--mono);
+      font-size: 0.72rem;
+      padding: 0.38rem 0.45rem;
+      border-radius: 5px;
+      border: 1px solid var(--line);
+      background: var(--panel-2);
+      color: var(--muted);
+      cursor: pointer;
+    }
+
+    .mode-btn.active {
+      border-color: rgba(34, 211, 238, 0.45);
+      background: var(--cyan-dim);
+      color: var(--cyan);
+      font-weight: 700;
+    }
+
+    main {
+      max-width: 960px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 2rem 2.25rem 4rem;
+    }
+
+    .edition-header {
+      border-bottom: 1px solid var(--line);
+      padding-bottom: 0.85rem;
+      margin-bottom: 1.5rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+
+    .edition-header h1 { font-size: 1.45rem; font-weight: 700; letter-spacing: -0.015em; }
+    .edition-meta { font-family: var(--mono); font-size: 0.78rem; color: var(--cyan); }
+
+    .ticker-strip {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 0.75rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .ticker-box {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 0.75rem 0.9rem;
+    }
+
+    .ticker-label {
+      font-family: var(--mono);
+      font-size: 0.68rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .ticker-val {
+      font-family: var(--mono);
+      font-size: 1.08rem;
+      font-weight: 700;
+      margin-top: 0.2rem;
+    }
+
+    .ticker-sub {
+      font-family: var(--mono);
+      font-size: 0.68rem;
+      color: var(--muted);
+      margin-top: 0.2rem;
+    }
+
+    .delta-good { color: var(--good); font-family: var(--mono); font-size: 0.74rem; }
+    .delta-warn { color: var(--warn); font-family: var(--mono); font-size: 0.74rem; }
+    .delta-cyan { color: var(--cyan); font-family: var(--mono); font-size: 0.74rem; }
+
+    .lead-story {
+      background: var(--panel);
+      border: 1px solid rgba(34, 211, 238, 0.28);
+      border-radius: 10px;
+      padding: 1.55rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .badge-row { display: flex; flex-wrap: wrap; gap: 0.45rem; margin-bottom: 0.65rem; }
+
+    .badge {
+      font-family: var(--mono);
+      font-size: 0.7rem;
+      padding: 0.2rem 0.55rem;
+      border-radius: 4px;
+      background: var(--panel-2);
+      border: 1px solid var(--line);
+      color: var(--muted);
+    }
+
+    .badge.lead { background: var(--cyan-dim); border-color: rgba(34, 211, 238, 0.35); color: var(--cyan); font-weight: 600; }
+    .badge.good { background: var(--good-dim); border-color: rgba(16, 185, 129, 0.35); color: var(--good); }
+    .badge.warn { background: var(--warn-dim); border-color: rgba(245, 158, 11, 0.35); color: var(--warn); }
+
+    .lead-story h2 { font-size: 1.6rem; line-height: 1.22; margin-bottom: 0.65rem; }
+    .lead-story p { color: #cbd5e1; margin-bottom: 0.75rem; }
+
+    .analysis-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.9rem;
+      margin-top: 1rem;
+      padding-top: 1rem;
+      border-top: 1px solid var(--line);
+      font-size: 0.86rem;
+    }
+
+    .analysis-box {
+      background: var(--panel-2);
+      border: 1px solid var(--line);
+      border-radius: 7px;
+      padding: 0.75rem 0.85rem;
+    }
+
+    .analysis-box strong {
+      font-family: var(--mono);
+      display: block;
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      color: var(--cyan);
+      margin-bottom: 0.25rem;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 1rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .card-tech {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 1.15rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .card-tech h3 { font-size: 1.05rem; line-height: 1.32; margin: 0.4rem 0 0.5rem; }
+    .card-tech p { font-size: 0.88rem; color: #cbd5e1; margin-bottom: 0.75rem; }
+    .card-foot { font-family: var(--mono); font-size: 0.73rem; color: var(--muted); }
+
+    .small-print {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 1rem 1.25rem;
+    }
+
+    .small-print h4 {
+      font-family: var(--mono);
+      font-size: 0.74rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      margin-bottom: 0.55rem;
+    }
+
+    .small-print ul { padding-left: 1.15rem; font-size: 0.8rem; color: var(--muted); }
+    .small-print li { margin-bottom: 0.35rem; }
+
+    .timeline-item {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-left: 3px solid var(--cyan);
+      border-radius: 8px;
+      padding: 0.95rem 1.15rem;
+      margin-bottom: 0.8rem;
+    }
+
+    .timeline-year { font-family: var(--mono); font-size: 0.82rem; font-weight: 700; color: var(--cyan); margin-bottom: 0.2rem; }
+
+    .pred-group { margin-bottom: 1.5rem; }
+    .pred-group-title { font-family: var(--mono); font-size: 0.76rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--cyan); margin-bottom: 0.75rem; }
+    .pred-card { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 1rem 1.15rem; margin-bottom: 0.75rem; }
+    .pred-top { display: flex; justify-content: space-between; align-items: baseline; gap: 0.75rem; margin-bottom: 0.4rem; }
+    .pred-name { font-weight: 700; font-size: 0.98rem; }
+    .pred-pct { font-family: var(--mono); font-size: 0.85rem; font-weight: 700; color: var(--cyan); white-space: nowrap; }
+    .bar-track { width: 100%; height: 8px; background: var(--panel-2); border: 1px solid var(--line); border-radius: 999px; overflow: hidden; margin: 0.45rem 0 0.6rem; }
+    .bar-fill { height: 100%; border-radius: 999px; background: var(--cyan); transition: width 0.35s ease; }
+    .bar-fill.good { background: var(--good); }
+    .bar-fill.warn { background: var(--warn); }
+    .pred-note { font-size: 0.85rem; color: #cbd5e1; }
+    .pred-meta { font-family: var(--mono); font-size: 0.72rem; color: var(--muted); margin-top: 0.4rem; }
+
+    .script-box {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 1.25rem;
+      margin-bottom: 1rem;
+    }
+
+    .script-toolbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      margin-bottom: 1rem;
+    }
+
+    .btn-copy {
+      font-family: var(--mono);
+      font-size: 0.76rem;
+      padding: 0.45rem 0.8rem;
+      border-radius: 6px;
+      border: 1px solid rgba(34, 211, 238, 0.45);
+      background: var(--cyan-dim);
+      color: var(--cyan);
+      cursor: pointer;
+      font-weight: 600;
+    }
+
+    .btn-copy:hover { background: rgba(34, 211, 238, 0.22); }
+
+    .scene-card {
+      background: var(--panel-2);
+      border: 1px solid var(--line);
+      border-left: 3px solid var(--cyan);
+      border-radius: 8px;
+      padding: 0.9rem 1.05rem;
+      margin-bottom: 0.75rem;
+    }
+
+    .scene-time {
+      font-family: var(--mono);
+      font-size: 0.75rem;
+      color: var(--cyan);
+      font-weight: 700;
+      margin-bottom: 0.3rem;
+    }
+
+    .scene-visual {
+      font-family: var(--mono);
+      font-size: 0.74rem;
+      color: var(--muted);
+      margin-top: 0.45rem;
+    }
+
+    .hidden { display: none; }
+
+    @media (max-width: 900px) { .ticker-strip, .analysis-grid { grid-template-columns: repeat(2, 1fr); } }
+    @media (max-width: 820px) {
+      .layout { grid-template-columns: 1fr; }
+      aside { position: static; height: auto; border-right: none; border-bottom: 1px solid var(--line); }
+      .grid-2, .ticker-strip, .analysis-grid { grid-template-columns: 1fr; }
+      main { padding: 1.25rem; }
+    }
+  </style>
+</head>
+<body>
+  <div class="layout">
+    <aside>
+      <div class="brand">PULSO // IA</div>
+      <div class="brand-sub">SYS.SEMANAL · ANALISIS &amp; METRICAS</div>
+
+      <div class="nav-group">
+        <div class="nav-title">Modulos</div>
+        <button class="btn-item active" id="tab-semanal" onclick="cambiarVista('semanal')">01. Edicion Semanal</button>
+        <button class="btn-item" id="tab-metricas" onclick="cambiarVista('metricas')">02. Indices y Graficas</button>
+        <button class="btn-item" id="tab-timeline" onclick="cambiarVista('timeline')">03. Linea Tiempo (2012+)</button>
+        <button class="btn-item" id="tab-predicciones" onclick="cambiarVista('predicciones')">04. Horizontes y Predicciones</button>
+        <button class="btn-item" id="tab-guion" onclick="cambiarVista('guion')">05. Guion de Video</button>
+      </div>
+
+      <div class="nav-group">
+        <div class="nav-title">Enfoque de Lectura</div>
+        <div class="mode-switch">
+          <button class="mode-btn active" id="mode-general" onclick="cambiarModo('general')">General</button>
+          <button class="mode-btn" id="mode-tecnico" onclick="cambiarModo('tecnico')">Tecnico</button>
+        </div>
+      </div>
+
+      <div class="nav-group">
+        <div class="nav-title">Archivo Semanal</div>
+        <div id="lista-semanas"></div>
+      </div>
+    </aside>
+
+    <main>
+      <div class="ticker-strip" id="ticker-strip">
+        <div class="ticker-box">
+          <div class="ticker-label">Tokens EE.UU. (1M)</div>
+          <div class="ticker-val" id="tk-eeuu">$4.25 <span class="delta-good">REF</span></div>
+          <div class="ticker-sub" id="tk-eeuu-sub">OpenAI / Anthropic</div>
+        </div>
+        <div class="ticker-box">
+          <div class="ticker-label">Tokens China (1M)</div>
+          <div class="ticker-val" id="tk-china">$0.54 <span class="delta-good">REF</span></div>
+          <div class="ticker-sub" id="tk-china-sub">DeepSeek / Qwen</div>
+        </div>
+        <div class="ticker-box">
+          <div class="ticker-label">GPU Local 24GB Ref.</div>
+          <div class="ticker-val">$1,720 <span class="delta-warn">▲ +2.1%</span></div>
+          <div class="ticker-sub">Estacion local</div>
+        </div>
+        <div class="ticker-box">
+          <div class="ticker-label">Uso Dominante</div>
+          <div class="ticker-val">Texto/Cod <span class="delta-cyan">68%</span></div>
+          <div class="ticker-sub">General + Especializado</div>
+        </div>
+      </div>
+
+      <section id="vista-semanal">
+        <div class="edition-header">
+          <h1 id="titulo-edicion">Cargando edicion...</h1>
+          <span class="edition-meta" id="fecha-edicion"></span>
+        </div>
+        <div id="contenido-edicion"></div>
+      </section>
+
+      <section id="vista-metricas" class="hidden">
+        <div class="edition-header">
+          <h1>Indices y Metricas del Ecosistema IA</h1>
+          <span class="edition-meta" id="meta-metricas">TELEMETRIA SEMANAL</span>
+        </div>
+        <div class="grid-2">
+          <div class="card-tech">
+            <div>
+              <span class="badge lead">METRICA A // COSTO API</span>
+              <h3>Costo por 1M Tokens: EE.UU. vs. China</h3>
+              <p id="desc-grafica-tokens">Promedio de entrada y salida en USD (actualizado desde precios_tokens_ref).</p>
+            </div>
+            <canvas id="graficaTokens" height="210"></canvas>
+          </div>
+          <div class="card-tech">
+            <div>
+              <span class="badge lead">METRICA B // HARDWARE LOCAL</span>
+              <h3>GPUs y Memoria RAM (64GB DDR5)</h3>
+              <p>Precio de referencia semanal para estaciones locales de inferencia y ajuste.</p>
+            </div>
+            <canvas id="graficaHardware" height="210"></canvas>
+          </div>
+          <div class="card-tech">
+            <div>
+              <span class="badge lead">METRICA C // CAPACIDADES</span>
+              <h3>Aceleracion, Aprendizaje, Versatilidad y Practicidad</h3>
+              <p>Comparativa multidimensional en escala 0-100 entre referentes de EE.UU. y China.</p>
+            </div>
+            <canvas id="graficaRadar" height="220"></canvas>
+          </div>
+          <div class="card-tech">
+            <div>
+              <span class="badge lead">METRICA D // PATRON DE USO</span>
+              <h3>Modalidad y Perfil (General vs. Especializado)</h3>
+              <p>Distribucion estimada entre texto/analisis, codigo/problemas, imagen y video.</p>
+            </div>
+            <canvas id="graficaUso" height="220"></canvas>
+          </div>
+        </div>
+      </section>
+
+      <section id="vista-timeline" class="hidden">
+        <div class="edition-header">
+          <h1>Hitos de la IA desde AlexNet (2012)</h1>
+          <span class="edition-meta">REGISTRO HISTORICO</span>
+        </div>
+        <div id="contenido-timeline"></div>
+      </section>
+
+      <section id="vista-predicciones" class="hidden">
+        <div class="edition-header">
+          <h1>Horizontes, Predicciones y Riesgos</h1>
+          <span class="edition-meta">PROGRESO ESTIMADO · ENFOQUE CRITICO</span>
+        </div>
+        <div id="contenido-predicciones"></div>
+      </section>
+
+      <section id="vista-guion" class="hidden">
+        <div class="edition-header">
+          <h1>Guion de Video Semanal</h1>
+          <span class="edition-meta" id="meta-guion">DURACION ESTIMADA</span>
+        </div>
+        <div id="contenido-guion"></div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    const DATOS_RESPALDO = {
+      semanas: [
+        { id: "2026-S50", etiqueta: "Semana 50 · Dic 2026 [ACTUAL]", fecha: "SEM-50 · DIC 2026" }
+      ],
+      ediciones: {
+        "2026-S50": {
+          id: "2026-S50",
+          titulo: "Agentes verificables, eficiencia de inferencia y control de permisos",
+          fecha: "SEM-50 · DIC 2026",
+          precios_tokens_ref: {
+            eeuu_1: { proveedor: "OpenAI", modelo: "openai/gpt-4o", usd_1m_promedio: 4.2 },
+            eeuu_2: { proveedor: "Anthropic", modelo: "anthropic/claude-3.7-sonnet", usd_1m_promedio: 4.3 },
+            china_1: { proveedor: "DeepSeek", modelo: "deepseek/deepseek-chat", usd_1m_promedio: 0.48 },
+            china_2: { proveedor: "Qwen", modelo: "qwen/qwen-2.5-72b-instruct", usd_1m_promedio: 0.6 }
+          },
+          noticias: [
+            {
+              rango: 1,
+              titulo: "Modelos de razonamiento reducen costos de inferencia en tareas de codigo y verificacion",
+              fuente: "MIT Tech Review",
+              confiabilidad: "CONFIABILIDAD ALTA · BENCHMARK",
+              impacto: "BENEFICIO NETO",
+              claseImpacto: "good",
+              resumen: "Tecnicas de poda y verificacion en inferencia elevan la precision en codigo y pruebas reduciendo el costo por tarea.",
+              resumenTecnico: "Inferencia adaptativa con verificadores ligeros y menor latencia de tokens de salida en flujos de codigo.",
+              corto: "Menor gasto en APIs para depuracion, revision de codigo y automatizacion.",
+              largo: "Acelera la adopcion en pymes y entornos con presupuesto ajustado.",
+              historia: "Similar al paso de sistemas centrales costosos a herramientas modulares de mayor eficiencia."
+            },
+            {
+              rango: 2,
+              titulo: "Auditorias de seguridad detectan riesgos de permisos excesivos en agentes",
+              fuente: "Wired",
+              confiabilidad: "CONFIABILIDAD ALTA",
+              impacto: "CONTROL / RIESGO",
+              claseImpacto: "warn",
+              resumen: "Entradas externas maliciosas pueden alterar acciones de agentes sin aislamiento estricto.",
+              resumenTecnico: "Inyeccion indirecta en contextos recuperados cuando el agente posee credenciales amplias sin aprobacion.",
+              corto: "Exige sandboxing, aprobacion humana y minimo privilegio.",
+              largo: "Define el estandar de gobernanza para software autonomo.",
+              historia: "Comparable a las primeras vulnerabilidades de macros y scripts no firmados."
+            },
+            {
+              rango: 3,
+              titulo: "Politicas multimodales entrenadas en simulacion mejoran manipulacion fisica",
+              fuente: "Ars Technica",
+              confiabilidad: "CONFIABILIDAD MEDIA-ALTA",
+              impacto: "BENEFICIO OPERATIVO",
+              claseImpacto: "good",
+              resumen: "Sistemas que combinan vision y control motor ganan adaptabilidad ante objetos no estandarizados.",
+              resumenTecnico: "Transferencia sim-to-real con aleatorizacion de dominio para agarre y clasificacion.",
+              corto: "Pruebas en logistica, clasificacion y manipulacion asistida.",
+              largo: "Reconfigura tareas repetitivas y eleva la demanda de perfiles tecnicos.",
+              historia: "Eco de la introduccion de automatizacion programable en plantas industriales."
+            },
+            {
+              rango: 4,
+              titulo: "Estandares de trazabilidad ganan terreno para medios sinteticos",
+              fuente: "The Verge",
+              confiabilidad: "CONFIABILIDAD MEDIA",
+              impacto: "TRANSPARENCIA",
+              claseImpacto: "good",
+              resumen: "Nuevas pruebas buscan mantener metadatos verificables tras compresion o edicion ligera.",
+              resumenTecnico: "Firmas criptograficas y marcas de agua robustas frente a recorte y recompresion.",
+              corto: "Adopcion gradual en redacciones y plataformas de distribucion.",
+              largo: "Apoya la verificacion de origen frente a contenidos sinteticos sin etiqueta.",
+              historia: "Paralelo a la evolucion de certificados y firmas de integridad digital."
+            },
+            {
+              rango: 5,
+              titulo: "Datasets abiertos amplian soporte multilingue en tareas educativas",
+              fuente: "Hugging Face",
+              confiabilidad: "VERIFICABLE",
+              impacto: "INCLUSION",
+              claseImpacto: "good",
+              resumen: "Conjuntos de datos estructurados mejoran la comprension y explicacion en mas idiomas.",
+              resumenTecnico: "Curacion bilingue y verificacion de pasos logicos para reducir sesgos de idioma.",
+              corto: "Materiales de apoyo y practica mas precisos en espanol y otras lenguas.",
+              largo: "Reduce barreras de acceso a herramientas tecnicas y educativas.",
+              historia: "Recuerda el impacto de los repositorios abiertos y recursos educativos libres."
+            }
+          ],
+          secundarias: [
+            "Radar / Run-run: rumores sobre nuevos acuerdos energeticos para centros de datos (probabilidad media, sin confirmacion oficial).",
+            "Nota breve: optimizaciones de cuantizacion permiten ejecutar modelos compactos en equipos locales sin conexion."
+          ]
+        }
+      },
+      hitos: [
+        { anio: "2012", titulo: "AlexNet", desc: "Redes neuronales convolucionales aceleradas por GPU transforman la vision por computadora en ImageNet." },
+        { anio: "2017", titulo: "Transformer", desc: "La arquitectura basada en atencion habilita modelos escalables para lenguaje y secuencias." },
+        { anio: "2020", titulo: "AlphaFold 2 y GPT-3", desc: "Avance decisivo en prediccion de estructuras proteicas y generacion de lenguaje a gran escala." },
+        { anio: "2022", titulo: "Modelos de Difusion y ChatGPT", desc: "Expansion masiva de generacion visual y asistentes conversacionales de uso cotidiano." },
+        { anio: "2024–2026", titulo: "Multimodalidad y Agentes", desc: "Sistemas multimodales y agentes con verificacion y ejecucion asistida de tareas." }
+      ],
+      predicciones: [
+        {
+          categoria: "01 // Grandes Problemas Abiertos",
+          items: [
+            { nombre: "Asistencia formal en Matematicas y Problemas del Milenio", pct: 24, clase: "", horizonte: "LARGO PLAZO", nota: "Herramientas de demostracion formal avanzan, pero problemas abiertos profundos exigen nuevas ideas fundacionales." },
+            { nombre: "Unificacion fisica / 'Teoria del Todo'", pct: 9, clase: "", horizonte: "MUY LEJANO / ESPECULATIVO", nota: "La IA apoya simulaciones y analisis, pero falta validacion experimental y un marco teorico unificado." }
+          ]
+        },
+        {
+          categoria: "02 // Hitos de Beneficio y Transformacion",
+          items: [
+            { nombre: "Diseno biomedico, terapias dirigidas y organos bioartificiales", pct: 42, clase: "good", horizonte: "MEDIANO A LARGO PLAZO", nota: "Avances visibles en modelado molecular y tejidos; el reto sigue siendo ensayos clinicos, seguridad y escalado." },
+            { nombre: "Optimizacion climatica, materiales y transicion energetica", pct: 34, clase: "good", horizonte: "MEDIANO PLAZO", nota: "Acelera descubrimiento de materiales y gestion de redes, condicionado a despliegue fisico y politicas." }
+          ]
+        },
+        {
+          categoria: "03 // Riesgos y Deterioro Social",
+          items: [
+            { nombre: "Desinformacion sintetica y manipulacion a escala", pct: 68, clase: "warn", horizonte: "ACTIVO / CORTO PLAZO", nota: "Ya impacta medios, redes y confianza publica; requiere verificacion, educacion mediatica y trazabilidad." },
+            { nombre: "Perdida de control / fallos de alineacion en sistemas autonomos", pct: 29, clase: "warn", horizonte: "MEDIANO PLAZO", nota: "Crece a medida que se delegan acciones con herramientas y menor supervision humana directa." }
+          ]
+        }
+      ],
+      guionVideo: {
+        duracion_estimada: "75 segundos",
+        gancho: "Esta semana en IA hubo un choque claro: modelos que bajan costos de codigo frente a agentes que piden demasiados permisos.",
+        secciones: [
+          { minuto: "0:00 - 0:18", narracion: "La noticia #1 muestra inferencia mas eficiente en codigo y verificacion, abaratando flujos automatizados.", sugerencia_visual: "Cinta de tokens y comparativa de costo en pantalla." },
+          { minuto: "0:18 - 0:38", narracion: "La noticia #2 advierte sobre agentes con exceso de permisos expuestos a instrucciones maliciosas ocultas.", sugerencia_visual: "Diagrama simple de permisos y bloqueo de seguridad." },
+          { minuto: "0:38 - 0:58", narracion: "Completan el top 5 los avances en manipulacion fisica, trazabilidad de medios y datasets multilingues.", sugerencia_visual: "Tarjetas rapidas de las noticias 3 a 5." }
+        ],
+        cierre: "Menos costo por token no basta si no hay control: la eficiencia real exige verificacion y limites claros."
+      }
+    };
+
+    let DATOS = structuredClone(DATOS_RESPALDO);
+    let semanaActiva = "2026-S50";
+    let modoLectura = "general";
+    let chartTokens = null;
+    let graficasIniciadas = false;
+
+    async function cargarDatosExternos() {
+      try {
+        const [rIdx, rEd, rHit, rPred, rGuion] = await Promise.all([
+          fetch("data/indice_semanas.json"),
+          fetch("data/edicion_actual.json"),
+          fetch("data/hitos.json"),
+          fetch("data/predicciones.json"),
+          fetch("data/guion_video_actual.json")
+        ]);
+        if (rIdx.ok) {
+          const idxData = await rIdx.json();
+          if (Array.isArray(idxData) && idxData.length > 0) DATOS.semanas = idxData;
+        }
+        if (rEd.ok) {
+          const edData = await rEd.json();
+          if (edData && edData.id && Array.isArray(edData.noticias) && edData.noticias.length > 0) {
+            DATOS.ediciones[edData.id] = edData;
+            semanaActiva = edData.id;
+          }
+        }
+        if (rHit.ok) {
+          const hitData = await rHit.json();
+          if (Array.isArray(hitData) && hitData.length > 0) DATOS.hitos = hitData;
+        }
+        if (rPred.ok) {
+          const predData = await rPred.json();
+          if (Array.isArray(predData) && predData.length > 0) DATOS.predicciones = predData;
+        }
+        if (rGuion.ok) {
+          const gData = await rGuion.json();
+          if (gData && Array.isArray(gData.secciones) && gData.secciones.length > 0) DATOS.guionVideo = gData;
+        }
+      } catch (_) {}
+
+      renderSemanas();
+      renderEdicion(semanaActiva);
+      renderTimeline();
+      renderPredicciones();
+      renderGuion();
+    }
+
+    function actualizarMetricasDesdeEdicion(ed) {
+      const ref = (ed && ed.precios_tokens_ref && Object.keys(ed.precios_tokens_ref).length > 0)
+        ? ed.precios_tokens_ref
+        : DATOS_RESPALDO.ediciones["2026-S50"].precios_tokens_ref;
+
+      const eeuu1 = Number(ref?.eeuu_1?.usd_1m_promedio ?? 4.2);
+      const eeuu2 = Number(ref?.eeuu_2?.usd_1m_promedio ?? 4.3);
+      const china1 = Number(ref?.china_1?.usd_1m_promedio ?? 0.48);
+      const china2 = Number(ref?.china_2?.usd_1m_promedio ?? 0.6);
+
+      const promEEUU = ((eeuu1 + eeuu2) / 2).toFixed(2);
+      const promChina = ((china1 + china2) / 2).toFixed(2);
+
+      document.getElementById("tk-eeuu").innerHTML = `$${promEEUU} <span class="delta-good">USD/1M</span>`;
+      document.getElementById("tk-eeuu-sub").textContent = `${ref?.eeuu_1?.proveedor || "EE.UU. 1"} / ${ref?.eeuu_2?.proveedor || "EE.UU. 2"}`;
+
+      document.getElementById("tk-china").innerHTML = `$${promChina} <span class="delta-good">USD/1M</span>`;
+      document.getElementById("tk-china-sub").textContent = `${ref?.china_1?.proveedor || "China 1"} / ${ref?.china_2?.proveedor || "China 2"}`;
+
+      if (chartTokens) {
+        chartTokens.data.datasets[0].label = `${ref?.eeuu_1?.proveedor || "EE.UU. #1"} (USD/1M)`;
+        chartTokens.data.datasets[0].data[4] = eeuu1;
+        chartTokens.data.datasets[1].label = `${ref?.eeuu_2?.proveedor || "EE.UU. #2"} (USD/1M)`;
+        chartTokens.data.datasets[1].data[4] = eeuu2;
+        chartTokens.data.datasets[2].label = `${ref?.china_1?.proveedor || "China #1"} (USD/1M)`;
+        chartTokens.data.datasets[2].data[4] = china1;
+        chartTokens.data.datasets[3].label = `${ref?.china_2?.proveedor || "China #2"} (USD/1M)`;
+        chartTokens.data.datasets[3].data[4] = china2;
+        chartTokens.update();
+      }
+    }
+
+    function cambiarModo(modo) {
+      modoLectura = modo;
+      document.getElementById("mode-general").classList.toggle("active", modo === "general");
+      document.getElementById("mode-tecnico").classList.toggle("active", modo === "tecnico");
+      renderEdicion(semanaActiva);
+    }
+
+    function renderSemanas() {
+      const cont = document.getElementById("lista-semanas");
+      cont.innerHTML = "";
+      DATOS.semanas.forEach((s, i) => {
+        const btn = document.createElement("button");
+        btn.className = "btn-item" + ((s.id === semanaActiva || (i === 0 && !DATOS.ediciones[semanaActiva])) ? " active" : "");
+        btn.textContent = s.etiqueta;
+        btn.onclick = async () => {
+          document.querySelectorAll("#lista-semanas .btn-item").forEach(b => b.classList.remove("active"));
+          btn.classList.add("active");
+          semanaActiva = s.id;
+          if (!DATOS.ediciones[s.id]) {
+            try {
+              const resp = await fetch(`data/archivo/${s.id}.json`);
+              if (resp.ok) DATOS.ediciones[s.id] = await resp.json();
+            } catch (_) {}
+          }
+          cambiarVista("semanal");
+          renderEdicion(s.id);
+        };
+        cont.appendChild(btn);
+      });
+    }
+
+    function textoResumen(n) {
+      return modoLectura === "tecnico" && n.resumenTecnico ? n.resumenTecnico : n.resumen;
+    }
+
+    function renderEdicion(id) {
+      const ed = DATOS.ediciones[id] || DATOS.ediciones["2026-S50"];
+      document.getElementById("titulo-edicion").textContent = ed.titulo;
+      document.getElementById("fecha-edicion").textContent = ed.fecha;
+      actualizarMetricasDesdeEdicion(ed);
+
+      const n1 = ed.noticias[0];
+      const resto = ed.noticias.slice(1, 5);
+
+      document.getElementById("contenido-edicion").innerHTML = `
+        <article class="lead-story">
+          <div class="badge-row">
+            <span class="badge lead">#01 PRINCIPAL</span>
+            <span class="badge">${n1.confiabilidad}</span>
+            <span class="badge ${n1.claseImpacto}">${n1.impacto}</span>
+          </div>
+          <h2>${n1.titulo}</h2>
+          <p>${textoResumen(n1)}</p>
+          <div class="card-foot">FUENTE: ${n1.fuente}</div>
+          <div class="analysis-grid">
+            <div class="analysis-box"><strong>Corto plazo</strong>${n1.corto}</div>
+            <div class="analysis-box"><strong>Largo plazo</strong>${n1.largo}</div>
+            <div class="analysis-box"><strong>Paralelismo historico</strong>${n1.historia}</div>
+          </div>
+        </article>
+
+        <div class="grid-2">
+          ${resto.map(n => `
+            <article class="card-tech">
+              <div>
+                <div class="badge-row">
+                  <span class="badge">#0${n.rango}</span>
+                  <span class="badge ${n.claseImpacto || ""}">${n.impacto}</span>
+                </div>
+                <h3>${n.titulo}</h3>
+                <p>${textoResumen(n)}</p>
+              </div>
+              <div class="card-foot">${n.fuente} · ${n.confiabilidad}</div>
+            </article>
+          `).join("")}
+        </div>
+
+        <section class="small-print">
+          <h4>Notas breves y radar de rumores</h4>
+          <ul>
+            ${(ed.secundarias || []).map(item => `<li>${item}</li>`).join("")}
+          </ul>
+        </section>
+      `;
+    }
+
+    function renderTimeline() {
+      document.getElementById("contenido-timeline").innerHTML = DATOS.hitos.map(h => `
+        <div class="timeline-item">
+          <div class="timeline-year">${h.anio}</div>
+          <strong>${h.titulo}</strong>
+          <p style="font-size:0.88rem;color:#cbd5e1;margin-top:0.25rem;">${h.desc}</p>
+        </div>
+      `).join("");
+    }
+
+    function renderPredicciones() {
+      document.getElementById("contenido-predicciones").innerHTML = DATOS.predicciones.map(grupo => `
+        <div class="pred-group">
+          <div class="pred-group-title">${grupo.categoria}</div>
+          ${grupo.items.map(it => `
+            <div class="pred-card">
+              <div class="pred-top">
+                <span class="pred-name">${it.nombre}</span>
+                <span class="pred-pct">${it.pct}%</span>
+              </div>
+              <div class="bar-track">
+                <div class="bar-fill ${it.clase}" style="width:${it.pct}%"></div>
+              </div>
+              <p class="pred-note">${it.nota}</p>
+              <div class="pred-meta">HORIZONTE: ${it.horizonte}</div>
+            </div>
+          `).join("")}
+        </div>
+      `).join("");
+    }
+
+    function renderGuion() {
+      const g = DATOS.guionVideo || DATOS_RESPALDO.guionVideo;
+      document.getElementById("meta-guion").textContent = `DURACION: ${(g.duracion_estimada || "75s").toUpperCase()}`;
+
+      const escenasHtml = (g.secciones || []).map(sec => `
+        <div class="scene-card">
+          <div class="scene-time">${sec.minuto || ""}</div>
+          <p style="font-size:0.9rem;color:#e5e7eb;">${sec.narracion || ""}</p>
+          <div class="scene-visual">VISUAL: ${sec.sugerencia_visual || ""}</div>
+        </div>
+      `).join("");
+
+      document.getElementById("contenido-guion").innerHTML = `
+        <div class="script-box">
+          <div class="script-toolbar">
+            <span class="badge lead">GANCHO INICIAL</span>
+            <button class="btn-copy" onclick="copiarGuion()">Copiar guion completo</button>
+          </div>
+          <p style="font-size:0.95rem;color:#e5e7eb;font-weight:600;">"${g.gancho || ""}"</p>
+        </div>
+        ${escenasHtml}
+        <div class="script-box">
+          <span class="badge good" style="margin-bottom:0.45rem;display:inline-block;">CIERRE</span>
+          <p style="font-size:0.9rem;color:#cbd5e1;">${g.cierre || ""}</p>
+        </div>
+      `;
+    }
+
+    function copiarGuion() {
+      const g = DATOS.guionVideo || DATOS_RESPALDO.guionVideo;
+      const bloques = [
+        `GANCHO: ${g.gancho || ""}`,
+        ...(g.secciones || []).map(s => `[${s.minuto}] ${s.narracion} (Visual: ${s.sugerencia_visual})`),
+        `CIERRE: ${g.cierre || ""}`
+      ].join("\n\n");
+      navigator.clipboard?.writeText(bloques).catch(() => {});
+    }
+
+    function iniciarGraficas() {
+      const ed = DATOS.ediciones[semanaActiva] || DATOS_RESPALDO.ediciones["2026-S50"];
+      const ref = (ed.precios_tokens_ref && Object.keys(ed.precios_tokens_ref).length > 0)
+        ? ed.precios_tokens_ref
+        : DATOS_RESPALDO.ediciones["2026-S50"].precios_tokens_ref;
+
+      if (graficasIniciadas) {
+        actualizarMetricasDesdeEdicion(ed);
+        return;
+      }
+      graficasIniciadas = true;
+
+      Chart.defaults.color = "#94a3b8";
+      Chart.defaults.borderColor = "#1e293b";
+
+      chartTokens = new Chart(document.getElementById("graficaTokens"), {
+        type: "line",
+        data: {
+          labels: ["S46", "S47", "S48", "S49", ed.fecha || "ACTUAL"],
+          datasets: [
+            { label: `${ref?.eeuu_1?.proveedor || "EE.UU. #1"} (USD/1M)`, data: [6.0, 5.5, 5.2, 4.6, Number(ref?.eeuu_1?.usd_1m_promedio ?? 4.2)], borderColor: "#22d3ee", tension: 0.25 },
+            { label: `${ref?.eeuu_2?.proveedor || "EE.UU. #2"} (USD/1M)`, data: [5.8, 5.6, 4.9, 4.7, Number(ref?.eeuu_2?.usd_1m_promedio ?? 4.3)], borderColor: "#38bdf8", tension: 0.25 },
+            { label: `${ref?.china_1?.proveedor || "China #1"} (USD/1M)`, data: [0.95, 0.80, 0.65, 0.56, Number(ref?.china_1?.usd_1m_promedio ?? 0.48)], borderColor: "#10b981", tension: 0.25 },
+            { label: `${ref?.china_2?.proveedor || "China #2"} (USD/1M)`, data: [1.10, 0.92, 0.80, 0.68, Number(ref?.china_2?.usd_1m_promedio ?? 0.6)], borderColor: "#f59e0b", tension: 0.25 }
+          ]
+        },
+        options: { responsive: true, plugins: { legend: { position: "bottom" } } }
+      });
+
+      new Chart(document.getElementById("graficaHardware"), {
+        type: "line",
+        data: {
+          labels: ["S46", "S47", "S48", "S49", "S50"],
+          datasets: [
+            { label: "GPU 24GB Ref. (USD)", data: [1650, 1680, 1690, 1685, 1720], borderColor: "#22d3ee", tension: 0.25 },
+            { label: "RAM DDR5 64GB (USD)", data: [210, 205, 198, 195, 190], borderColor: "#10b981", tension: 0.25 }
+          ]
+        },
+        options: { responsive: true, plugins: { legend: { position: "bottom" } } }
+      });
+
+      new Chart(document.getElementById("graficaRadar"), {
+        type: "radar",
+        data: {
+          labels: ["Aceleracion", "Aprendizaje", "Versatilidad", "Practicidad"],
+          datasets: [
+            { label: "Referente EE.UU.", data: [84, 95, 92, 75], borderColor: "#22d3ee", backgroundColor: "rgba(34, 211, 238, 0.15)" },
+            { label: "Referente China", data: [88, 90, 85, 95], borderColor: "#10b981", backgroundColor: "rgba(16, 185, 129, 0.15)" }
+          ]
+        },
+        options: {
+          responsive: true,
+          scales: { r: { min: 40, max: 100, grid: { color: "#1e293b" }, angleLines: { color: "#1e293b" } } },
+          plugins: { legend: { position: "bottom" } }
+        }
+      });
+
+      new Chart(document.getElementById("graficaUso"), {
+        type: "bar",
+        data: {
+          labels: ["Texto / Analisis", "Codigo / Problemas", "Imagenes", "Video"],
+          datasets: [
+            { label: "Uso General (%)", data: [50, 16, 23, 11], backgroundColor: "#38bdf8" },
+            { label: "Uso Especializado (%)", data: [27, 55, 11, 7], backgroundColor: "#22d3ee" }
+          ]
+        },
+        options: { responsive: true, scales: { y: { beginAtZero: true } }, plugins: { legend: { position: "bottom" } } }
+      });
+    }
+
+    function cambiarVista(vista) {
+      ["semanal", "metricas", "timeline", "predicciones", "guion"].forEach(v => {
+        document.getElementById("vista-" + v).classList.toggle("hidden", v !== vista);
+        document.getElementById("tab-" + v).classList.toggle("active", v === vista);
+      });
+      if (vista === "metricas") iniciarGraficas();
+      if (vista === "guion") renderGuion();
+    }
+
+    cargarDatosExternos();
+  </script>
+</body>
+</html>

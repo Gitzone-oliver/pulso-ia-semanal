@@ -1,0 +1,27 @@
+[
+  {
+    "anio": "2012",
+    "titulo": "AlexNet",
+    "desc": "Redes neuronales convolucionales aceleradas por GPU transforman la vision por computadora en ImageNet."
+  },
+  {
+    "anio": "2017",
+    "titulo": "Transformer",
+    "desc": "La arquitectura basada en atencion habilita modelos escalables para lenguaje y secuencias."
+  },
+  {
+    "anio": "2020",
+    "titulo": "AlphaFold 2 y GPT-3",
+    "desc": "Avance decisivo en prediccion de estructuras proteicas y generacion de lenguaje a gran escala."
+  },
+  {
+    "anio": "2022",
+    "titulo": "Modelos de Difusion y ChatGPT",
+    "desc": "Expansion masiva de generacion visual y asistentes conversacionales de uso cotidiano."
+  },
+  {
+    "anio": "2024–2026",
+    "titulo": "Multimodalidad y Agentes",
+    "desc": "Sistemas multimodales y agentes con verificacion y ejecucion asistida de tareas."
+  }
+]

@@ -1,0 +1,59 @@
+[
+  {
+    "categoria": "01 // Grandes Problemas Abiertos",
+    "items": [
+      {
+        "nombre": "Asistencia formal en Matematicas y Problemas del Milenio",
+        "pct": 24,
+        "clase": "",
+        "horizonte": "LARGO PLAZO",
+        "nota": "Herramientas de demostracion formal avanzan, pero problemas abiertos profundos exigen nuevas ideas fundacionales."
+      },
+      {
+        "nombre": "Unificacion fisica / 'Teoria del Todo'",
+        "pct": 9,
+        "clase": "",
+        "horizonte": "MUY LEJANO / ESPECULATIVO",
+        "nota": "La IA apoya simulaciones y analisis, pero falta validacion experimental y un marco teorico unificado."
+      }
+    ]
+  },
+  {
+    "categoria": "02 // Hitos de Beneficio y Transformacion",
+    "items": [
+      {
+        "nombre": "Diseno biomedico, terapias dirigidas y organos bioartificiales",
+        "pct": 42,
+        "clase": "good",
+        "horizonte": "MEDIANO A LARGO PLAZO",
+        "nota": "Avances visibles en modelado molecular y tejidos; el reto sigue siendo ensayos clinicos, seguridad y escalado."
+      },
+      {
+        "nombre": "Optimizacion climatica, materiales y transicion energetica",
+        "pct": 34,
+        "clase": "good",
+        "horizonte": "MEDIANO PLAZO",
+        "nota": "Acelera descubrimiento de materiales y gestion de redes, condicionado a despliegue fisico y politicas."
+      }
+    ]
+  },
+  {
+    "categoria": "03 // Riesgos y Deterioro Social",
+    "items": [
+      {
+        "nombre": "Desinformacion sintetica y manipulacion a escala",
+        "pct": 68,
+        "clase": "warn",
+        "horizonte": "ACTIVO / CORTO PLAZO",
+        "nota": "Ya impacta medios, redes y confianza publica; requiere verificacion, educacion mediatica y trazabilidad."
+      },
+      {
+        "nombre": "Perdida de control / fallos de alineacion en sistemas autonomos",
+        "pct": 29,
+        "clase": "warn",
+        "horizonte": "MEDIANO PLAZO",
+        "nota": "Crece a medida que se delegan acciones con herramientas y menor supervision humana directa."
+      }
+    ]
+  }
+]
