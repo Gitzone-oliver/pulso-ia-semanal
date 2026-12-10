@@ -179,31 +179,43 @@ Noticias recolectadas:
 {json.dumps(noticias[:20], ensure_ascii=False)}
 """
 
-    modelo = os.environ.get("GEMINI_MODEL", "gemini-3.5-flash-lite")
-    ultimo_error = None
+modelo_principal = os.environ.get("GEMINI_MODEL", "gemini-3.5-flash-lite")
+    modelos_candidatos = [
+        modelo_principal,
+        os.environ.get("GEMINI_MODEL_FALLBACK", "gemini-3-flash-preview"),
+    ]
+    # Quitar duplicados manteniendo orden
+    modelos_candidatos = list(dict.fromkeys([m.strip() for m in modelos_candidatos if m and m.strip()]))
 
-    for intento in range(3):
-        try:
-            response = client.models.generate_content(
-                model=modelo,
-                contents=prompt,
-                config=types.GenerateContentConfig(
-                    temperature=0.25,
-                    response_mime_type="application/json",
-                    response_schema=EdicionSemanalSchema,
-                ),
-            )
-            data = json.loads(response.text)
-            validar_estructura(data)
-            data["id"] = semana_id
-            data["fecha"] = etiqueta_fecha
-            if not data.get("titulo"):
-                data["titulo"] = data["noticias"][0]["titulo"]
-            return data
-        except Exception as exc:
-            ultimo_error = exc
-            print(f"[AVISO] Intento {intento + 1} falló: {exc}", file=sys.stderr)
-            time.sleep(2 * (intento + 1))
+    ultimo_error = None
+    esperas = [5, 12, 25, 40]
+
+    for modelo in modelos_candidatos:
+        for intento, espera in enumerate(esperas, start=1):
+            try:
+                response = client.models.generate_content(
+                    model=modelo,
+                    contents=prompt,
+                    config=types.GenerateContentConfig(
+                        temperature=0.25,
+                        response_mime_type="application/json",
+                        response_schema=EdicionSemanalSchema,
+                    ),
+                )
+                data = json.loads(response.text)
+                validar_estructura(data)
+                data["id"] = semana_id
+                data["fecha"] = etiqueta_fecha
+                if not data.get("titulo"):
+                    data["titulo"] = data["noticias"][0]["titulo"]
+                return data
+            except Exception as exc:
+                ultimo_error = exc
+                print(
+                    f"[AVISO] Modelo '{modelo}' intento {intento}/{len(esperas)} falló: {exc}",
+                    file=sys.stderr,
+                )
+                time.sleep(espera)
 
     raise RuntimeError(f"Falló el análisis con Gemini tras reintentos: {ultimo_error}")
 
