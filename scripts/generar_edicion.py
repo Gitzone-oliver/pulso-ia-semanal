@@ -110,6 +110,38 @@ def obtener_precios_tokens() -> dict:
     return precios
 
 
+def _limpiar_json_crudo(texto: str) -> str:
+    texto = texto.strip()
+    texto = re.sub(r"^```(?:json)?\s*|\s*```$", "", texto, flags=re.MULTILINE).strip()
+    # Escapar saltos de línea literales dentro de cadenas JSON
+    resultado = []
+    en_cadena = False
+    escapado = False
+    for ch in texto:
+        if escapado:
+            resultado.append(ch)
+            escapado = False
+            continue
+        if ch == "\\":
+            resultado.append(ch)
+            escapado = True
+            continue
+        if ch == '"':
+            en_cadena = not en_cadena
+            resultado.append(ch)
+            continue
+        if en_cadena and ch == "\n":
+            resultado.append("\\n")
+            continue
+        if en_cadena and ch == "\r":
+            continue
+        resultado.append(ch)
+    limpio = "".join(resultado)
+    # Quitar comas finales antes de } o ]
+    limpio = re.sub(r",\s*([}\]])", r"\1", limpio)
+    return limpio
+
+
 def analizar_con_gemini(noticias: list[dict], precios_tokens: dict, semana_id: str, etiqueta_fecha: str) -> dict:
     api_key = os.environ.get("GEMINI_API_KEY", "").strip()
     if not api_key:
@@ -121,7 +153,12 @@ def analizar_con_gemini(noticias: list[dict], precios_tokens: dict, semana_id: s
 Actúa como un analista experto y crítico en Inteligencia Artificial, historia tecnológica y economía del cómputo.
 Analiza las siguientes noticias recolectadas esta semana ({etiqueta_fecha}) y devuelve ÚNICAMENTE un JSON válido (sin markdown ni texto extra).
 
-Reglas estrictas:
+Reglas estrictas de formato JSON:
+- NO uses comillas dobles (") dentro de los textos de ningún campo; si necesitas citar algo, usa comillas simples (') o omítelas.
+- NO pongas saltos de línea dentro de los valores de texto.
+- Separa todos los pares clave:valor y elementos de lista con comas válidas.
+
+Reglas de contenido:
 1. Selecciona las 5 noticias más relevantes y confiables, ordenadas de mayor a menor importancia (rango 1 a 5).
 2. Para cada noticia incluye:
    - "rango": entero del 1 al 5
@@ -147,24 +184,24 @@ Datos de referencia de tokens (USD por 1M promedio):
 {json.dumps(precios_tokens, ensure_ascii=False)}
 
 Noticias recolectadas:
-{json.dumps(noticias, ensure_ascii=False)}
+{json.dumps(noticias[:20], ensure_ascii=False)}
 """
 
     modelo = os.environ.get("GEMINI_MODEL", "gemini-3.5-flash-lite")
     ultimo_error = None
 
-    for intento in range(3):
+    for intento in range(4):
         try:
             response = client.models.generate_content(
                 model=modelo,
                 contents=prompt,
                 config=types.GenerateContentConfig(
-                    temperature=0.35,
+                    temperature=0.2,
+                    max_output_tokens=4096,
                     response_mime_type="application/json",
                 ),
             )
-            texto = (response.text or "").strip()
-            texto = re.sub(r"^```(?:json)?\s*|\s*```$", "", texto, flags=re.MULTILINE).strip()
+            texto = _limpiar_json_crudo(response.text or "")
             data = json.loads(texto)
             validar_estructura(data)
             data["id"] = semana_id
