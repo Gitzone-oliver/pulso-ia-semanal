@@ -10,6 +10,7 @@ import feedparser
 import requests
 from google import genai
 from google.genai import types
+from pydantic import BaseModel, Field
 
 RAIZ = Path(__file__).resolve().parent.parent
 DATA_DIR = RAIZ / "data"
@@ -36,7 +37,43 @@ MODELOS_TOKENS = {
 }
 
 
-def obtener_noticias_rss(max_items: int = 35) -> list[dict]:
+# Esquema estricto para forzar JSON válido desde la API
+class NoticiaItem(BaseModel):
+    rango: int = Field(description="Entero del 1 al 5")
+    titulo: str
+    fuente: str
+    url: str
+    confiabilidad: str
+    impacto: str
+    claseImpacto: str = Field(description="'good' o 'warn'")
+    resumen: str
+    resumenTecnico: str
+    corto: str
+    largo: str
+    historia: str
+
+
+class SeccionVideo(BaseModel):
+    minuto: str
+    narracion: str
+    sugerencia_visual: str
+
+
+class GuionVideo(BaseModel):
+    duracion_estimada: str
+    gancho: str
+    secciones: list[SeccionVideo]
+    cierre: str
+
+
+class EdicionSemanalSchema(BaseModel):
+    titulo: str
+    noticias: list[NoticiaItem]
+    secundarias: list[str]
+    guion_video: GuionVideo
+
+
+def obtener_noticias_rss(max_items: int = 25) -> list[dict]:
     corte = datetime.datetime.now(datetime.timezone.utc) - datetime.timedelta(days=7)
     headers = {"User-Agent": "PulsoIASemanalBot/1.0 (+https://github.com)"}
     recolectadas = []
@@ -55,7 +92,7 @@ def obtener_noticias_rss(max_items: int = 35) -> list[dict]:
             link = (entry.get("link") or "").strip()
             titulo = re.sub(r"\s+", " ", (entry.get("title") or "").strip())
             resumen_raw = re.sub(r"<[^>]+>", " ", entry.get("summary") or "")
-            resumen = re.sub(r"\s+", " ", resumen_raw).strip()[:320]
+            resumen = re.sub(r"\s+", " ", resumen_raw).strip()[:280]
 
             if not titulo or not link or link in urls_vistas:
                 continue
@@ -110,38 +147,6 @@ def obtener_precios_tokens() -> dict:
     return precios
 
 
-def _limpiar_json_crudo(texto: str) -> str:
-    texto = texto.strip()
-    texto = re.sub(r"^```(?:json)?\s*|\s*```$", "", texto, flags=re.MULTILINE).strip()
-    # Escapar saltos de línea literales dentro de cadenas JSON
-    resultado = []
-    en_cadena = False
-    escapado = False
-    for ch in texto:
-        if escapado:
-            resultado.append(ch)
-            escapado = False
-            continue
-        if ch == "\\":
-            resultado.append(ch)
-            escapado = True
-            continue
-        if ch == '"':
-            en_cadena = not en_cadena
-            resultado.append(ch)
-            continue
-        if en_cadena and ch == "\n":
-            resultado.append("\\n")
-            continue
-        if en_cadena and ch == "\r":
-            continue
-        resultado.append(ch)
-    limpio = "".join(resultado)
-    # Quitar comas finales antes de } o ]
-    limpio = re.sub(r",\s*([}\]])", r"\1", limpio)
-    return limpio
-
-
 def analizar_con_gemini(noticias: list[dict], precios_tokens: dict, semana_id: str, etiqueta_fecha: str) -> dict:
     api_key = os.environ.get("GEMINI_API_KEY", "").strip()
     if not api_key:
@@ -151,34 +156,21 @@ def analizar_con_gemini(noticias: list[dict], precios_tokens: dict, semana_id: s
 
     prompt = f"""
 Actúa como un analista experto y crítico en Inteligencia Artificial, historia tecnológica y economía del cómputo.
-Analiza las siguientes noticias recolectadas esta semana ({etiqueta_fecha}) y devuelve ÚNICAMENTE un JSON válido (sin markdown ni texto extra).
-
-Reglas estrictas de formato JSON:
-- NO uses comillas dobles (") dentro de los textos de ningún campo; si necesitas citar algo, usa comillas simples (') o omítelas.
-- NO pongas saltos de línea dentro de los valores de texto.
-- Separa todos los pares clave:valor y elementos de lista con comas válidas.
+Analiza las noticias recolectadas esta semana ({etiqueta_fecha}) y genera la edición semanal estructurada.
 
 Reglas de contenido:
-1. Selecciona las 5 noticias más relevantes y confiables, ordenadas de mayor a menor importancia (rango 1 a 5).
-2. Para cada noticia incluye:
-   - "rango": entero del 1 al 5
-   - "titulo": titular claro en español
-   - "fuente": nombre del medio
-   - "url": enlace original
-   - "confiabilidad": ej. "CONFIABILIDAD ALTA · BENCHMARK" o "CONFIABILIDAD MEDIA"
-   - "impacto": "BENEFICIO NETO", "CONTROL / RIESGO", "BENEFICIO OPERATIVO", "TRANSPARENCIA" o "INCLUSION"
-   - "claseImpacto": "good" si el balance es favorable/constructivo, o "warn" si implica riesgo/control/tensión
-   - "resumen": síntesis clara y directa para público general (2-3 oraciones)
-   - "resumenTecnico": síntesis con enfoque técnico/arquitectónico/implementación (1-2 oraciones)
-   - "corto": implicaciones a corto plazo (próximos 3-6 meses)
+1. "titulo": titular general breve que resuma el tema central de la semana.
+2. "noticias": selecciona exactamente las 5 noticias más relevantes y confiables, ordenadas de mayor a menor importancia (rango 1 a 5).
+   - "confiabilidad": ej. 'CONFIABILIDAD ALTA · BENCHMARK' o 'CONFIABILIDAD MEDIA'
+   - "impacto": 'BENEFICIO NETO', 'CONTROL / RIESGO', 'BENEFICIO OPERATIVO', 'TRANSPARENCIA' o 'INCLUSION'
+   - "claseImpacto": 'good' si el balance es favorable/constructivo, o 'warn' si implica riesgo/control/tensión
+   - "resumen": síntesis clara para público general (2 oraciones concisas)
+   - "resumenTecnico": síntesis con enfoque técnico/implementación (1-2 oraciones concisas)
+   - "corto": implicaciones a corto plazo (3-6 meses)
    - "largo": implicaciones a largo plazo (3-5+ años)
-   - "historia": paralelismo con disrupciones pasadas (tecnología, industria, redes, estándares)
-3. Incluye "secundarias": lista de 2 a 3 notas breves o rumores ("run-run") señalando su nivel de incertidumbre.
-4. Incluye "guion_video": objeto con:
-   - "duracion_estimada": ej. "75 segundos"
-   - "gancho": frase inicial potente para captar atención
-   - "secciones": lista de 4 bloques cortos {{"minuto": "0:00-0:15", "narracion": "...", "sugerencia_visual": "..."}}
-   - "cierre": frase final de síntesis
+   - "historia": paralelismo con disrupciones pasadas (tecnología, industria, estándares)
+3. "secundarias": 2 a 3 notas breves o rumores ('run-run') señalando su nivel de incertidumbre.
+4. "guion_video": guion corto (~75 segundos) con gancho inicial, 4 bloques con minuto/narración/sugerencia_visual y cierre.
 
 Datos de referencia de tokens (USD por 1M promedio):
 {json.dumps(precios_tokens, ensure_ascii=False)}
@@ -190,19 +182,18 @@ Noticias recolectadas:
     modelo = os.environ.get("GEMINI_MODEL", "gemini-3.5-flash-lite")
     ultimo_error = None
 
-    for intento in range(4):
+    for intento in range(3):
         try:
             response = client.models.generate_content(
                 model=modelo,
                 contents=prompt,
                 config=types.GenerateContentConfig(
-                    temperature=0.2,
-                    max_output_tokens=4096,
+                    temperature=0.25,
                     response_mime_type="application/json",
+                    response_schema=EdicionSemanalSchema,
                 ),
             )
-            texto = _limpiar_json_crudo(response.text or "")
-            data = json.loads(texto)
+            data = json.loads(response.text)
             validar_estructura(data)
             data["id"] = semana_id
             data["fecha"] = etiqueta_fecha
@@ -211,6 +202,7 @@ Noticias recolectadas:
             return data
         except Exception as exc:
             ultimo_error = exc
+            print(f"[AVISO] Intento {intento + 1} falló: {exc}", file=sys.stderr)
             time.sleep(2 * (intento + 1))
 
     raise RuntimeError(f"Falló el análisis con Gemini tras reintentos: {ultimo_error}")
@@ -288,6 +280,9 @@ def main() -> int:
     print(f"[OK] Edición {semana_id} generada y guardada correctamente.")
     return 0
 
+
+if __name__ == "__main__":
+    raise SystemExit(main())
 
 if __name__ == "__main__":
     raise SystemExit(main())
