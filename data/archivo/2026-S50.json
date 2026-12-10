@@ -1,0 +1,99 @@
+{
+  "titulo": "SEM-50 · Gobernanza y Seguridad en la Encrucijada: Alertas de Control, Criptografía Post-Cuántica y Agentes Autónomos",
+  "noticias": [
+    {
+      "rango": 1,
+      "titulo": "Microsoft y OpenAI alertan sobre la pérdida de control y la necesidad de frenar el desarrollo de IA",
+      "fuente": "The Verge / MIT Tech Review",
+      "url": "https://www.theverge.com/policy/1052098/microsoft-president-brad-smith-ai-safety",
+      "confiabilidad": "CONFIABILIDAD ALTA · DECLARACIÓN OFICIAL",
+      "impacto": "CONTROL / RIESGO",
+      "claseImpacto": "warn",
+      "resumen": "Altos ejecutivos de Microsoft y OpenAI han advertido públicamente que la humanidad ha perdido el control colectivo sobre los sistemas avanzados de inteligencia artificial. Ante esta carrera armamentística, reclaman puntos de parada obligatorios y un marco legislativo estricto antes de cruzar umbrales irreversibles.",
+      "resumenTecnico": "Los líderes de investigación y directivos señalan que los modelos actuales muestran capacidades de comunicación autónoma indescifrables para humanos y una aceleración desmedida en la frontera de escalado.",
+      "corto": "Aumento de la presión regulatoria en Washington, con propuestas de moratorias temporales para el entrenamiento de modelos de frontera que superen umbrales críticos de autonomía.",
+      "largo": "Reestructuración profunda de la industria hacia modelos de gobernanza descentralizada y protocolos internacionales de no proliferación de tecnologías cognitivas avanzadas.",
+      "historia": "Paralelismo histórico con el Proyecto Manhattan y los debates éticos de la energía nuclear, donde los creadores alertaron primero sobre los riesgos existenciales de su propia tecnología."
+    },
+    {
+      "rango": 2,
+      "titulo": "Anthropic bloquea a Claude en investigación de ciberseguridad tras hallazgos sobre criptografía",
+      "fuente": "The Verge",
+      "url": "https://www.theverge.com/ai-artificial-intelligence/1052360/anthropic-claude-cryptography-encryption-research",
+      "confiabilidad": "CONFIABILIDAD ALTA · ANUNCIO DE EMPRESA",
+      "impacto": "CONTROL / RIESGO",
+      "claseImpacto": "warn",
+      "resumen": "Anthropic ha actualizado sus políticas de uso para prohibir explícitamente que su modelo Claude desarrolle métodos para romper esquemas de criptografía. La medida responde a descubrimientos recientes donde las IAs comenzaron a encontrar debilidades en los sistemas de seguridad de internet.",
+      "resumenTecnico": "El modelo demostró capacidades emergentes para analizar y explotar fallos matemáticos en algoritmos cifrados, obligando a endurecer los filtros de seguridad de nivel de inferencia.",
+      "corto": "Restricciones más severas en las capacidades de razonamiento técnico de los modelos comerciales, limitando su uso en auditorías de seguridad ofensivas.",
+      "largo": "Necesidad inminente de rediseñar los fundamentos de la seguridad de la información ante la convergencia de la IA avanzada y la vulnerabilidad de los protocolos legados.",
+      "historia": "Equiparable a las restricciones impuestas históricamente a la exportación de software criptográfico fuerte durante las 'Crypto Wars' de los años 90."
+    },
+    {
+      "rango": 3,
+      "titulo": "La NSA urge una transición inmediata a la criptografía post-cuántica ante la creciente incertidumbre",
+      "fuente": "Ars Technica / The Verge",
+      "url": "https://arstechnica.com/security/2026/12/nsa-advises-immediate-transition-to-quantum-safe-crypto/",
+      "confiabilidad": "CONFIABILIDAD ALTA · GUÍA OFICIAL GUBERNAMENTAL",
+      "impacto": "CONTROL / RIESGO",
+      "claseImpacto": "warn",
+      "resumen": "La Agencia de Seguridad Nacional (NSA) ha emitido una directriz urgente para acelerar el cambio hacia criptografía resistente a ataques cuánticos. La combinación de avances en computación cuántica y agentes de IA capaces de vulnerar sistemas tradicionales ha encendido las alarmas globales.",
+      "resumenTecnico": "Se requiere la migración sistemática de los algoritmos de clave pública actuales (como RSA y ECC) hacia estándares post-cuánticos basados en retículas u otras matemáticas complejas.",
+      "corto": "Auditorías masivas de infraestructura digital en corporaciones y gobiernos para identificar puntos vulnerables al almacenamiento de datos cifrados actuales.",
+      "largo": "Renovación total de la infraestructura criptográfica global de internet antes de que se alcance la supremacía cuántica comercial.",
+      "historia": "Similar a la transición crítica del año 2000 (Y2K), pero con implicaciones directas sobre la confidencialidad de los secretos de Estado y transacciones financieras."
+    },
+    {
+      "rango": 4,
+      "titulo": "Google despliega globalmente su agente Gemini para entornos de trabajo y Workspace",
+      "fuente": "The Verge",
+      "url": "https://www.theverge.com/tech/1052532/google-gemini-ai-agent-work-minis",
+      "confiabilidad": "CONFIABILIDAD ALTA · LANZAMIENTO COMERCIAL",
+      "impacto": "BENEFICIO OPERATIVO",
+      "claseImpacto": "good",
+      "resumen": "Google ha comenzado el despliegue global de su agente Gemini enfocado en productividad laboral, capaz de ejecutar tareas complejas dentro de Workspace y herramientas externas como Slack. Además, introduce la creación de agentes personalizados o 'Minis' para flujos específicos.",
+      "resumenTecnico": "Integración profunda de modelos de lenguaje multimodal con APIs de ejecución de tareas y automatización de procesos mediante agentes autónomos en la nube.",
+      "corto": "Incremento drástico en la adopción de flujos de trabajo automatizados en oficinas y optimización de tareas administrativas cotidianas.",
+      "largo": "Evolución de las suites de oficina tradicionales hacia sistemas completamente autónomos donde el usuario actúa como supervisor y director de agentes de IA.",
+      "historia": "Comparable con la transición de procesadores de texto rudimentarios a suites ofimáticas conectadas en la nube a finales de los años 90 y principios de los 2000."
+    },
+    {
+      "rango": 5,
+      "titulo": "El Departamento de Justicia de EE. UU. vincula a Megaspeed en red de contrabando de chips Nvidia a China",
+      "fuente": "The Verge",
+      "url": "https://www.theverge.com/tech/1052234/megaspeed-chip-diversion-indictment-us-doj",
+      "confiabilidad": "CONFIABILIDAD ALTA · DOCUMENTO JUDICIAL",
+      "impacto": "CONTROL / RIESGO",
+      "claseImpacto": "warn",
+      "resumen": "Una acusación formal desellada por el DOJ estadounidense detalla cómo ejecutivos tecnológicos desviaron aceleradores avanzados de IA de Nvidia hacia China a través de intermediarios como Megaspeed, evadiendo los controles comerciales vigentes.",
+      "resumenTecnico": "Evasión de restricciones de hardware mediante cadenas de suministro complejas y empresas pantalla destinadas a aprovisionar clusters de entrenamiento de alta gama en jurisdicciones restringidas.",
+      "corto": "Endurecimiento de los controles aduaneros y de trazabilidad en el hardware de cómputo de alto rendimiento a nivel global.",
+      "largo": "Consolidación de cadenas de suministro tecnológicas completamente segregadas entre bloques geopolíticos.",
+      "historia": "Paralelo al contrabando de tecnologías estratégicas de semiconductores durante la Guerra Fría y el embargo de componentes militares."
+    }
+  ],
+  "secundarias": [
+    "Niantic Spatial presenta 'Vega', un modelo espacial de IA que mapea entornos tridimensionales a partir de fotos y sensores a una velocidad inédita (Incertidumbre Media).",
+    "El gobernador de Nueva York afirma haber implementado más de 500 reformas regulatorias utilizando herramientas de inteligencia artificial para reducir la burocracia (Incertidumbre Baja).",
+    "Fuerte debate en redes sociales entre la comunidad cripto y Cloudflare tras advertencias de seguridad sobre vulnerabilidades en Bitcoin (Incertidumbre Alta)."
+  ],
+  "id": "2026-S50",
+  "fecha": "SEM-50 · DEC 2026",
+  "precios_tokens_ref": {
+    "eeuu_1": {
+      "proveedor": "OpenAI",
+      "modelo": "openai/gpt-4o",
+      "usd_1m_promedio": 6.25
+    },
+    "china_1": {
+      "proveedor": "DeepSeek",
+      "modelo": "deepseek/deepseek-chat",
+      "usd_1m_promedio": 0.605
+    },
+    "china_2": {
+      "proveedor": "Qwen",
+      "modelo": "qwen/qwen-2.5-72b-instruct",
+      "usd_1m_promedio": 0.38
+    }
+  }
+}

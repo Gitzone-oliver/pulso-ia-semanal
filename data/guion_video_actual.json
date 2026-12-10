@@ -1,1 +1,27 @@
-{}
+{
+  "duracion_estimada": "75 segundos",
+  "gancho": "¿Hemos perdido el control de la inteligencia artificial? Esta semana, gigantes como Microsoft y OpenAI encendieron todas las alarmas en Washington.",
+  "secciones": [
+    {
+      "minuto": "0:00 - 0:15",
+      "narracion": "El presidente de Microsoft advirtió que la humanidad ha perdido el control colectivo sobre la IA, pidiendo frenar modelos peligrosos antes de que sea tarde.",
+      "sugerencia_visual": "Titulares de prensa internacional sobre la advertencia de Microsoft y OpenAI en Washington."
+    },
+    {
+      "minuto": "0:15 - 0:30",
+      "narracion": "En paralelo, Anthropic frenó a su modelo Claude tras descubrir que podía romper sistemas de cifrado, obligando a la NSA a urgir una migración post-cuántica.",
+      "sugerencia_visual": "Gráficos de seguridad informática y advertencias de la NSA sobre criptografía."
+    },
+    {
+      "minuto": "0:30 - 0:45",
+      "narracion": "Mientras tanto, en la economía del silicio, el Departamento de Justicia desmanteló una red de contrabando de chips Nvidia con destino a China.",
+      "sugerencia_visual": "Imágenes de chips de aceleración de IA y comunicados del Departamento de Justicia de EE. UU."
+    },
+    {
+      "minuto": "0:45 - 1:00",
+      "narracion": "Por otro lado, Google despliega mundialmente sus agentes de Gemini para transformar las oficinas, compitiendo en la carrera operativa diaria.",
+      "sugerencia_visual": "Interfaz de Google Workspace con agentes inteligentes ejecutando tareas."
+    }
+  ],
+  "cierre": "La seguridad y el control ya no son un debate técnico de laboratorio, sino la prioridad geopolítica y económica más urgente de nuestra era. ¿Estamos a tiempo de regular el futuro? Déjanos tu opinión."
+}
